@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chúc mừng 20/10 - Vui nhộn</title>
+<style>
+  :root{
+    --accent:#ff2d95;
+    --btn:#ff66b2;
+    --txt-shadow: 0 3px 10px rgba(0,0,0,0.25);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    padding:0;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fbc2eb, #a6c1ee);
+    background-size:600% 600%;
+    animation: gradientMove 12s ease infinite;
+    overflow:hidden;
+  }
+
+  @keyframes gradientMove {
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+
+  /* Center card */
+  .wrap {
+    position: relative;
+    z-index: 10; /* above falling elements */
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    pointer-events:auto;
+  }
+
+  h1 {
+    margin:0;
+    font-size: clamp(28px, 5vw, 56px);
+    color: white;
+    letter-spacing: 1px;
+    text-align:center;
+    text-shadow: 0 6px 18px rgba(0,0,0,0.35), 0 0 0 4px rgba(255,255,255,0.03);
+    transform-origin:center;
+    animation: bounce 2.2s infinite;
+  }
+
+  @keyframes bounce {
+    0%,20%,50%,80%,100%{ transform: translateY(0) scale(1); }
+    40%{ transform: translateY(-18px) scale(1.02); }
+    60%{ transform: translateY(-8px) scale(1.01); }
+  }
+
+  .controls {
+    margin-top:18px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+
+  button {
+    background: var(--btn);
+    border:none;
+    color:white;
+    padding:12px 20px;
+    border-radius:999px;
+    font-size:16px;
+    cursor:pointer;
+    box-shadow: 0 8px 20px rgba(255,50,150,0.18);
+    transition: transform .15s ease;
+  }
+  button:active{ transform: translateY(2px) scale(.995); }
+
+  .message {
+    margin-top:16px;
+    font-size: clamp(16px, 2.2vw, 20px);
+    color: #fff;
+    padding:10px 16px;
+    border-radius:12px;
+    text-align:center;
+    text-shadow: var(--txt-shadow);
+    max-width:90%;
+    min-height:36px;
+  }
+
+  /* falling elements */
+  .fall-layer { position: absolute; inset: 0; pointer-events: none; z-index:5; overflow:hidden; }
+  .fall {
+    position:absolute;
+    will-change: transform, opacity;
+    user-select:none;
+    -webkit-user-select:none;
+    z-index:4;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  @keyframes fallAnim {
+    0% { transform: translateY(-12vh) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity:0; }
+  }
+
+  /* small debug marker shown if script fails */
+  #debugMarker {
+    position: absolute;
+    top:8px;
+    left:8px;
+    z-index: 999;
+    background: rgba(0,0,0,0.35);
+    color:#fff;
+    padding:6px 8px;
+    border-radius:8px;
+    font-size:12px;
+    display:none;
+  }
+
+  /* responsive spacing */
+  @media (max-width:600px){
+    .controls { flex-direction:column; gap:8px; }
+    button{ width:200px; }
+  }
+</style>
+</head>
+<body>
+  <div id="debugMarker">Script OK</div>
+
+  <div class="wrap" role="main" aria-live="polite">
+    <h1>🌸 Chúc mừng Ngày Phụ nữ Việt Nam 20/10! 🌸</h1>
+
+    <div class="controls">
+      <button id="showBtn">💌 Bấm để nhận lời chúc</button>
+      <button id="surpriseBtn">✨ Surprise!</button>
+    </div>
+
+    <div class="message" id="message">Nhấn nút để xem lời chúc nhé 💐</div>
+  </div>
+
+  <div class="fall-layer" id="fallLayer" aria-hidden="true"></div>
+
+<script>
+  // đảm bảo DOM loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    const debug = document.getElementById('debugMarker');
+    debug.style.display = 'block';
+
+    const messageEl = document.getElementById('message');
+    const showBtn = document.getElementById('showBtn');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const fallLayer = document.getElementById('fallLayer');
+
+    // Lời chúc chính
+    const mainWish = "💐 Chúc chị em mãi xinh đẹp, hạnh phúc và được yêu thương 💐";
+
+    // Một số lời chúc phụ ngẫu nhiên cho nút Surprise
+    const extras = [
+      "🌟 Luôn tươi cười và rạng rỡ như hoa!",
+      "🎀 Có một ngày 20/10 đầy bất ngờ ngọt ngào!",
+      "💝 Bạn là người tuyệt vời — nhớ tự thưởng cho mình nhé!",
+      "🍰 Xinh đẹp, mạnh mẽ và được yêu thương mỗi ngày!"
+    ];
+
+    showBtn.addEventListener('click', () => {
+      messageEl.textContent = mainWish;
+      burstEffect(); // khi hiện lời chúc chính, tạo burst tim
+    });
+
+    surpriseBtn.addEventListener('click', () => {
+      const s = extras[Math.floor(Math.random()*extras.length)];
+      messageEl.textContent = s;
+      burstEffect();
+    });
+
+    // Tạo phần tử rơi (tim / hoa)
+    const symbols = ['💖','🌸','💐','💞','🌷','🌟'];
+    function createFall() {
+      const el = document.createElement('div');
+      el.className = 'fall';
+      el.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      const size = Math.floor(Math.random()*28) + 20; // 20..48px
+      el.style.fontSize = size + 'px';
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.top = (Math.random()*-10) + 'vh';
+      const duration = (Math.random()*4) + 4; // 4..8s
+      el.style.animation = `fallAnim ${duration}s linear forwards`;
+      fallLayer.appendChild(el);
+      // remove after animation
+      setTimeout(()=> { el.remove(); }, (duration*1000)+200 );
+    }
+
+    // tạo liên tục, nhưng bắt đầu sau delay để người dùng thấy nội dung
+    let fallInterval = setInterval(createFall, 300);
+
+    // hiệu ứng burst (khi nhấn nút)
+    function burstEffect(){
+      for(let i=0;i<12;i++){
+        const el = document.createElement('div');
+        el.className = 'fall';
+        el.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+        const size = Math.floor(Math.random()*40) + 18;
+        el.style.fontSize = size + 'px';
+        // center-ish burst
+        el.style.left = (50 + (Math.random()-0.5)*30) + 'vw';
+        el.style.top = (45 + (Math.random()-0.5)*8) + 'vh';
+        const dur = 1.2 + Math.random()*0.9;
+        el.style.animation = `fallAnim ${dur}s cubic-bezier(.2,.9,.3,1) forwards`;
+        fallLayer.appendChild(el);
+        setTimeout(()=> el.remove(), (dur*1000)+200 );
+      }
+    }
+
+    // Safety: nếu script bị dừng vì lý do nào đó, hiển thị debug marker đỏ
+    window.addEventListener('error', (e)=>{
+      debug.textContent = 'Script ERROR';
+      debug.style.background = 'rgba(180,20,20,0.85)';
+      console.error(e);
+    });
+
+    // initial small burst to show it's working
+    setTimeout(()=> burstEffect(), 700);
+  });
+</script>
+</body>
+</html>
+
+
